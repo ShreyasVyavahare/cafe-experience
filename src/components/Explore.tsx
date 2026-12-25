@@ -1,32 +1,107 @@
-import { Suspense } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useCafeStore } from '../store/useCafeStore'
 import CafeRoom from './scene/CafeRoom'
 import CafeTables from './scene/CafeTables'
+import CameraRig, { buildWalkthroughStops } from './scene/CameraRig'
 import MenuButton from './MenuButton'
 
+gsap.registerPlugin(ScrollTrigger)
+
 export default function Explore() {
-  const { content, selectedTableId, enterTableView, setScreen } = useCafeStore(
-    (s) => ({
-      content: s.content,
-      selectedTableId: s.selectedTableId,
-      enterTableView: s.enterTableView,
-      setScreen: s.setScreen,
-    })
+  const {
+    content,
+    selectedTableId,
+    tableViewActive,
+    enterTableView,
+    exitTableView,
+    setScreen,
+    setWalkthroughProgress,
+    openMenu,
+  } = useCafeStore((s) => ({
+    content: s.content,
+    selectedTableId: s.selectedTableId,
+    tableViewActive: s.tableViewActive,
+    enterTableView: s.enterTableView,
+    exitTableView: s.exitTableView,
+    setScreen: s.setScreen,
+    setWalkthroughProgress: s.setWalkthroughProgress,
+    openMenu: s.openMenu,
+  }))
+
+  const tables = content?.tables || []
+  const stops = useMemo(() => buildWalkthroughStops(tables), [tables])
+  const selectedTable =
+    tables.find((t) => t.id === selectedTableId) || null
+
+  const scrollTrackRef = useRef<HTMLDivElement | null>(null)
+  const progressRef = useRef(0)
+  const [progress, setProgress] = useState(0)
+  const [reducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
   )
+
+  useEffect(() => {
+    if (tableViewActive) return
+    const track = scrollTrackRef.current
+    if (!track) return
+
+    const trigger = ScrollTrigger.create({
+      trigger: track,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: reducedMotion ? 0 : 0.4,
+      onUpdate: (self) => {
+        progressRef.current = self.progress
+        setProgress(self.progress)
+        setWalkthroughProgress(self.progress)
+      },
+    })
+
+    return () => {
+      trigger.kill()
+    }
+  }, [tableViewActive, reducedMotion, setWalkthroughProgress])
+
+  const activeStopIndex = Math.min(
+    stops.length - 1,
+    Math.round(progress * (stops.length - 1))
+  )
+  const activeStop = stops[activeStopIndex]
+
+  const jumpToStop = (index: number) => {
+    const track = scrollTrackRef.current
+    if (!track) return
+    const maxScroll = track.scrollHeight - window.innerHeight
+    const targetY = (index / Math.max(1, stops.length - 1)) * maxScroll
+    window.scrollTo({
+      top: targetY,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    })
+  }
 
   return (
     <div className="page explore">
       <div className="explore-hud-top">
         <button
           className="hud-pill"
-          onClick={() => setScreen('entrance')}
-          aria-label="Back to entrance"
+          onClick={() => {
+            if (tableViewActive) {
+              exitTableView()
+            } else {
+              setScreen('entrance')
+            }
+          }}
         >
-          ← Entrance
+          {tableViewActive ? '← Back' : '← Entrance'}
         </button>
+
         <div className="hud-title">{content?.name || '[CAFE NAME]'}</div>
+
         <button
           className="hud-pill primary"
           onClick={() => setScreen('booking')}
@@ -35,11 +110,13 @@ export default function Explore() {
         </button>
       </div>
 
+      {/* Fixed 3D Canvas */}
       <div className="canvas-wrap">
         <Canvas
           dpr={[1, 2]}
           shadows
-          camera={{ position: [0, 1.65, 2.25], fov: 56, near: 0.1, far: 25 }}
+          frameloop="demand"
+          camera={{ position: [0, 1.55, 2.55], fov: 56, near: 0.1, far: 25 }}
         >
           <color attach="background" args={['#2e231b']} />
           <ambientLight intensity={0.75} color="#fff7ea" />
@@ -53,27 +130,71 @@ export default function Explore() {
           />
           <Suspense fallback={null}>
             <CafeRoom />
-            <CafeTables onSelectTable={enterTableView} />
+            <CafeTables
+              onSelectTable={enterTableView}
+              hideMarkers={tableViewActive}
+            />
           </Suspense>
-          <OrbitControls
-            makeDefault
-            target={[0, 1.15, -0.5]}
-            enablePan={false}
-            minDistance={0.8}
-            maxDistance={3.2}
-            minPolarAngle={0.35}
-            maxPolarAngle={Math.PI * 0.54}
+          <CameraRig
+            stops={stops}
+            progressRef={progressRef}
+            progress={progress}
+            tableViewActive={tableViewActive}
+            selectedTable={selectedTable}
+            reducedMotion={reducedMotion}
           />
         </Canvas>
       </div>
 
-      <div className="explore-hud-bottom">
-        <p className="hud-hint">
-          {selectedTableId
-            ? 'Tap a table marker to sit, or book your table.'
-            : 'Drag to look around · Tap a table marker to preview seats.'}
-        </p>
-      </div>
+      {/* Scrollable walkthrough track */}
+      {!tableViewActive && (
+        <div
+          ref={scrollTrackRef}
+          className="scroll-track"
+          style={{ height: `${Math.max(3, stops.length) * 85}vh` }}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Bottom progress & guidance */}
+      {!tableViewActive && (
+        <div className="explore-hud-bottom">
+          <div className="walkthrough-bar">
+            <div className="wt-meta">
+              <span className="wt-stop">{activeStop?.label}</span>
+              <span className="wt-count">
+                {activeStopIndex + 1} / {stops.length}
+              </span>
+            </div>
+            <div className="wt-track">
+              <div
+                className="wt-fill"
+                style={{ width: `${Math.round(progress * 100)}%` }}
+              />
+            </div>
+            <div className="wt-dots">
+              {stops.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={idx === activeStopIndex ? 'active' : ''}
+                  onClick={() => jumpToStop(idx)}
+                  aria-label={`Jump to ${s.label}`}
+                />
+              ))}
+            </div>
+            {activeStop?.id === 'menu' ? (
+              <button className="wt-action" onClick={openMenu}>
+                Open menu &amp; pre-order
+              </button>
+            ) : (
+              <p className="wt-tip">
+                Scroll to walk through · Tap any table marker to sit
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       <MenuButton />
     </div>

@@ -32,7 +32,7 @@ This file preserves architecture, asset state, and phase progress so work can re
 ## Phase Checklist
 - [x] **Phase 1** (`43cce76`): Scaffold, `cafe.json` placeholders, `MenuSheet`, `Booking` WhatsApp request, `?menu=1` QR link.
 - [x] **Phase 2**: Room box (`6m × 3.4m × 6m`), 3D tables & chairs from `cafe.json`, camera controls inside room, sampled cafe palette.
-- [ ] **Phase 3**: GSAP ScrollTrigger walkthrough (entrance -> room overview -> each table -> menu), progress indicator, Skip to booking.
+- [x] **Phase 3**: GSAP ScrollTrigger walkthrough (entrance -> room overview -> each table -> menu), progress indicator, Skip to booking.
 - [ ] **Phase 4**: Table view (tap marker -> glide to seat, seated 360 fallback if `<tableId>.jpg` exists), Event modes (Day, Candlelight dinner, Birthday — lighting + "Sample setup" props), Book this table, Back.
 - [ ] **Phase 5**: 3D dishes (`.glb` modal/viewer + placed dishes on selected table), loading states, WebGL fallback photo gallery, performance pass (on-demand rendering, DPR <= 2, reduced motion).
 
