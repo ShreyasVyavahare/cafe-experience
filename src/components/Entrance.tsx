@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { useCafeStore } from '../store/useCafeStore'
 import MenuButton from './MenuButton'
 
@@ -9,10 +10,12 @@ const HINTS = [
 ]
 
 export default function Entrance() {
-  const { content, setScreen } = useCafeStore((s) => ({
-    content: s.content,
-    setScreen: s.setScreen,
-  }))
+  const { content, setScreen } = useCafeStore(
+    useShallow((s) => ({
+      content: s.content,
+      setScreen: s.setScreen,
+    }))
+  )
 
   const [step, setStep] = useState(0)
   const [dismissed, setDismissed] = useState(false)

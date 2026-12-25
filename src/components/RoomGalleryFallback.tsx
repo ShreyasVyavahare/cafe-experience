@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useCafeStore } from '../store/useCafeStore'
 import MenuButton from './MenuButton'
 
@@ -16,14 +17,16 @@ export default function RoomGalleryFallback() {
     eventMode,
     setEventMode,
     setScreen,
-  } = useCafeStore((s) => ({
-    content: s.content,
-    selectedTableId: s.selectedTableId,
-    selectTable: s.selectTable,
-    eventMode: s.eventMode,
-    setEventMode: s.setEventMode,
-    setScreen: s.setScreen,
-  }))
+  } = useCafeStore(
+    useShallow((s) => ({
+      content: s.content,
+      selectedTableId: s.selectedTableId,
+      selectTable: s.selectTable,
+      eventMode: s.eventMode,
+      setEventMode: s.setEventMode,
+      setScreen: s.setScreen,
+    }))
+  )
 
   const tables = content?.tables || []
   const events = content?.events || []

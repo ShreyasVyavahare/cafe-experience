@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { useCafeStore, type EventModeId } from '../store/useCafeStore'
 import MenuButton from './MenuButton'
 
@@ -14,18 +15,20 @@ export default function Booking() {
     cart,
     resetBooking,
     setScreen,
-  } = useCafeStore((s) => ({
-    content: s.content,
-    booking: s.booking,
-    setBookingField: s.setBookingField,
-    selectedTableId: s.selectedTableId,
-    selectTable: s.selectTable,
-    eventMode: s.eventMode,
-    setEventMode: s.setEventMode,
-    cart: s.cart,
-    resetBooking: s.resetBooking,
-    setScreen: s.setScreen,
-  }))
+  } = useCafeStore(
+    useShallow((s) => ({
+      content: s.content,
+      booking: s.booking,
+      setBookingField: s.setBookingField,
+      selectedTableId: s.selectedTableId,
+      selectTable: s.selectTable,
+      eventMode: s.eventMode,
+      setEventMode: s.setEventMode,
+      cart: s.cart,
+      resetBooking: s.resetBooking,
+      setScreen: s.setScreen,
+    }))
+  )
 
   const tables = content?.tables || []
   const events = content?.events || []

@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useShallow } from 'zustand/react/shallow'
 import { useCafeStore } from '../store/useCafeStore'
 import CafeRoom from './scene/CafeRoom'
 import CafeTables from './scene/CafeTables'
@@ -39,19 +40,21 @@ export default function Explore() {
     setScreen,
     setWalkthroughProgress,
     openMenu,
-  } = useCafeStore((s) => ({
-    content: s.content,
-    selectedTableId: s.selectedTableId,
-    tableViewActive: s.tableViewActive,
-    eventMode: s.eventMode,
-    cart: s.cart,
-    setEventMode: s.setEventMode,
-    enterTableView: s.enterTableView,
-    exitTableView: s.exitTableView,
-    setScreen: s.setScreen,
-    setWalkthroughProgress: s.setWalkthroughProgress,
-    openMenu: s.openMenu,
-  }))
+  } = useCafeStore(
+    useShallow((s) => ({
+      content: s.content,
+      selectedTableId: s.selectedTableId,
+      tableViewActive: s.tableViewActive,
+      eventMode: s.eventMode,
+      cart: s.cart,
+      setEventMode: s.setEventMode,
+      enterTableView: s.enterTableView,
+      exitTableView: s.exitTableView,
+      setScreen: s.setScreen,
+      setWalkthroughProgress: s.setWalkthroughProgress,
+      openMenu: s.openMenu,
+    }))
+  )
 
   const [webglOk] = useState(() => isWebGLSupported())
   const [sceneReady, setSceneReady] = useState(false)

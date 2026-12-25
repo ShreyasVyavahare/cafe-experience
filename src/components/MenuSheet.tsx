@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { useCafeStore } from '../store/useCafeStore'
 
 export default function MenuSheet() {
@@ -11,16 +12,18 @@ export default function MenuSheet() {
     setQty,
     setScreen,
     setActiveDish3d,
-  } = useCafeStore((s) => ({
-    menuOpen: s.menuOpen,
-    content: s.content,
-    cart: s.cart,
-    closeMenu: s.closeMenu,
-    addToCart: s.addToCart,
-    setQty: s.setQty,
-    setScreen: s.setScreen,
-    setActiveDish3d: s.setActiveDish3d,
-  }))
+  } = useCafeStore(
+    useShallow((s) => ({
+      menuOpen: s.menuOpen,
+      content: s.content,
+      cart: s.cart,
+      closeMenu: s.closeMenu,
+      addToCart: s.addToCart,
+      setQty: s.setQty,
+      setScreen: s.setScreen,
+      setActiveDish3d: s.setActiveDish3d,
+    }))
+  )
 
   const categories =
     content?.menu

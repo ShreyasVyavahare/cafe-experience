@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
+import { useShallow } from 'zustand/react/shallow'
 import { useCafeStore } from '../store/useCafeStore'
 
 function DishModel({ url }: { url: string }) {
@@ -9,10 +10,12 @@ function DishModel({ url }: { url: string }) {
 }
 
 export default function Dish3DModal() {
-  const { activeDish3d, setActiveDish3d } = useCafeStore((s) => ({
-    activeDish3d: s.activeDish3d,
-    setActiveDish3d: s.setActiveDish3d,
-  }))
+  const { activeDish3d, setActiveDish3d } = useCafeStore(
+    useShallow((s) => ({
+      activeDish3d: s.activeDish3d,
+      setActiveDish3d: s.setActiveDish3d,
+    }))
+  )
 
   if (!activeDish3d || !activeDish3d.glb) return null
 

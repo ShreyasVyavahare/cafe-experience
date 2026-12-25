@@ -1,10 +1,13 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useCafeStore } from '../store/useCafeStore'
 
 export default function MenuButton() {
-  const { menuOpen, toggleMenu } = useCafeStore((s) => ({
-    menuOpen: s.menuOpen,
-    toggleMenu: s.toggleMenu,
-  }))
+  const { menuOpen, toggleMenu } = useCafeStore(
+    useShallow((s) => ({
+      menuOpen: s.menuOpen,
+      toggleMenu: s.toggleMenu,
+    }))
+  )
 
   return (
     <button

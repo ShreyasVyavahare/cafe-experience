@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { useCafeStore } from './store/useCafeStore'
 import cafe from './data/cafe.json'
 import Entrance from './components/Entrance'
@@ -20,18 +21,20 @@ export default function App() {
     openMenu,
     closeMenu,
     exitTableView,
-  } = useCafeStore((s) => ({
-    content: s.content,
-    screen: s.screen,
-    menuOpen: s.menuOpen,
-    tableViewActive: s.tableViewActive,
-    activeDish3d: s.activeDish3d,
-    setContent: s.setContent,
-    setScreen: s.setScreen,
-    openMenu: s.openMenu,
-    closeMenu: s.closeMenu,
-    exitTableView: s.exitTableView,
-  }))
+  } = useCafeStore(
+    useShallow((s) => ({
+      content: s.content,
+      screen: s.screen,
+      menuOpen: s.menuOpen,
+      tableViewActive: s.tableViewActive,
+      activeDish3d: s.activeDish3d,
+      setContent: s.setContent,
+      setScreen: s.setScreen,
+      openMenu: s.openMenu,
+      closeMenu: s.closeMenu,
+      exitTableView: s.exitTableView,
+    }))
+  )
 
   useEffect(() => {
     if (!content) setContent(cafe as never)
