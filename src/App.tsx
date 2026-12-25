@@ -1,10 +1,12 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useCafeStore } from './store/useCafeStore'
 import cafe from './data/cafe.json'
 import Entrance from './components/Entrance'
-import Explore from './components/Explore'
 import Booking from './components/Booking'
 import MenuSheet from './components/MenuSheet'
+
+const Explore = lazy(() => import('./components/Explore'))
+const Dish3DModal = lazy(() => import('./components/Dish3DModal'))
 
 export default function App() {
   const {
@@ -12,6 +14,7 @@ export default function App() {
     screen,
     menuOpen,
     tableViewActive,
+    activeDish3d,
     setContent,
     setScreen,
     openMenu,
@@ -22,6 +25,7 @@ export default function App() {
     screen: s.screen,
     menuOpen: s.menuOpen,
     tableViewActive: s.tableViewActive,
+    activeDish3d: s.activeDish3d,
     setContent: s.setContent,
     setScreen: s.setScreen,
     openMenu: s.openMenu,
@@ -78,9 +82,24 @@ export default function App() {
   return (
     <div className="app" style={{ overflowX: 'hidden' }}>
       {screen === 'entrance' && <Entrance />}
-      {screen === 'explore' && <Explore />}
+      {screen === 'explore' && (
+        <Suspense
+          fallback={
+            <div className="scene-loading" role="status">
+              Loading 3D cafe…
+            </div>
+          }
+        >
+          <Explore />
+        </Suspense>
+      )}
       {screen === 'booking' && <Booking />}
       {menuOpen && <MenuSheet />}
+      {activeDish3d && (
+        <Suspense fallback={null}>
+          <Dish3DModal />
+        </Suspense>
+      )}
     </div>
   )
 }

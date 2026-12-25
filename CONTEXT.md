@@ -34,9 +34,11 @@ This file preserves architecture, asset state, and phase progress so work can re
 - [x] **Phase 2**: Room box (`6m × 3.4m × 6m`), 3D tables & chairs from `cafe.json`, camera controls inside room, sampled cafe palette.
 - [x] **Phase 3**: GSAP ScrollTrigger walkthrough (entrance -> room overview -> each table -> menu), progress indicator, Skip to booking.
 - [x] **Phase 4**: Table view (tap marker -> glide to seat, seated 360 fallback if `<tableId>.jpg` exists), Event modes (Day, Candlelight dinner, Birthday — lighting + "Sample setup" props), Book this table, Back.
-- [ ] **Phase 5**: 3D dishes (`.glb` modal/viewer + placed dishes on selected table), loading states, WebGL fallback photo gallery, performance pass (on-demand rendering, DPR <= 2, reduced motion).
+- [x] **Phase 5**: 3D dishes (`.glb` modal/viewer + placed dishes on selected table), loading states, WebGL fallback photo gallery, performance pass (on-demand rendering, DPR <= 2, reduced motion).
 
 ## Architecture Notes
 - Store: `src/store/useCafeStore.ts`
-- Screens: `entrance` -> `explore` (3D walkthrough / room / table view) -> `booking`
-- Phone back button & `?menu=1` handled cleanly in `App.tsx`.
+- Screens: `entrance` -> `explore` (lazy-loaded 3D walkthrough / table view / WebGL fallback gallery) -> `booking`
+- Scene components: `src/components/scene/{CafeRoom,CafeTables,CameraRig,EventLighting,TablePanorama,PlacedDishes}.tsx`
+- Overlays: `MenuSheet.tsx`, `Dish3DModal.tsx` (lazy-loaded)
+- Phone back button & `?menu=1` handled in `App.tsx`.

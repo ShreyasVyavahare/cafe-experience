@@ -8,9 +8,23 @@ import CafeTables from './scene/CafeTables'
 import CameraRig, { buildWalkthroughStops } from './scene/CameraRig'
 import EventLighting from './scene/EventLighting'
 import TablePanorama from './scene/TablePanorama'
+import PlacedDishes from './scene/PlacedDishes'
+import RoomGalleryFallback from './RoomGalleryFallback'
 import MenuButton from './MenuButton'
 
 gsap.registerPlugin(ScrollTrigger)
+
+function isWebGLSupported(): boolean {
+  try {
+    const canvas = document.createElement('canvas')
+    return !!(
+      window.WebGLRenderingContext &&
+      (canvas.getContext('webgl2') || canvas.getContext('webgl'))
+    )
+  } catch {
+    return false
+  }
+}
 
 export default function Explore() {
   const {
@@ -18,6 +32,7 @@ export default function Explore() {
     selectedTableId,
     tableViewActive,
     eventMode,
+    cart,
     setEventMode,
     enterTableView,
     exitTableView,
@@ -29,6 +44,7 @@ export default function Explore() {
     selectedTableId: s.selectedTableId,
     tableViewActive: s.tableViewActive,
     eventMode: s.eventMode,
+    cart: s.cart,
     setEventMode: s.setEventMode,
     enterTableView: s.enterTableView,
     exitTableView: s.exitTableView,
@@ -37,6 +53,8 @@ export default function Explore() {
     openMenu: s.openMenu,
   }))
 
+  const [webglOk] = useState(() => isWebGLSupported())
+  const [sceneReady, setSceneReady] = useState(false)
   const tables = content?.tables || []
   const events = content?.events || []
   const stops = useMemo(() => buildWalkthroughStops(tables), [tables])
@@ -52,7 +70,6 @@ export default function Explore() {
       : false
   )
 
-  // Check if the selected table has an optional seated 360 photo (/cafe/tables/<id>.jpg).
   useEffect(() => {
     if (!tableViewActive || !selectedTable) {
       setPanoUrl(null)
@@ -74,7 +91,7 @@ export default function Explore() {
   }, [tableViewActive, selectedTable])
 
   useEffect(() => {
-    if (tableViewActive) return
+    if (!webglOk || tableViewActive) return
     const track = scrollTrackRef.current
     if (!track) return
 
@@ -93,7 +110,11 @@ export default function Explore() {
     return () => {
       trigger.kill()
     }
-  }, [tableViewActive, reducedMotion, setWalkthroughProgress])
+  }, [webglOk, tableViewActive, reducedMotion, setWalkthroughProgress])
+
+  if (!webglOk) {
+    return <RoomGalleryFallback />
+  }
 
   const activeStopIndex = Math.min(
     stops.length - 1,
@@ -138,13 +159,19 @@ export default function Explore() {
         </button>
       </div>
 
-      {/* Fixed 3D Canvas */}
+      {!sceneReady && (
+        <div className="scene-loading" role="status">
+          Loading 3D cafe…
+        </div>
+      )}
+
       <div className="canvas-wrap">
         <Canvas
           dpr={[1, 2]}
           shadows
           frameloop="demand"
           camera={{ position: [0, 1.55, 2.55], fov: 56, near: 0.1, far: 25 }}
+          onCreated={() => setSceneReady(true)}
         >
           <color attach="background" args={['#2e231b']} />
           <Suspense fallback={null}>
@@ -162,6 +189,7 @@ export default function Explore() {
                   onSelectTable={enterTableView}
                   hideMarkers={tableViewActive}
                 />
+                <PlacedDishes table={selectedTable} cart={cart} />
                 <CameraRig
                   stops={stops}
                   progressRef={progressRef}
@@ -176,7 +204,6 @@ export default function Explore() {
         </Canvas>
       </div>
 
-      {/* Scrollable walkthrough track */}
       {!tableViewActive && (
         <div
           ref={scrollTrackRef}
@@ -186,7 +213,6 @@ export default function Explore() {
         />
       )}
 
-      {/* Walkthrough bottom bar */}
       {!tableViewActive && (
         <div className="explore-hud-bottom">
           <div className="walkthrough-bar">
@@ -226,7 +252,6 @@ export default function Explore() {
         </div>
       )}
 
-      {/* Table view bottom card */}
       {tableViewActive && selectedTable && (
         <div className="explore-hud-bottom">
           <div className="table-card">
