@@ -17,12 +17,12 @@
     { "id": "t3", "label": "Table 3 · Corner", "capacity": 6, "position": [1.5, 0, 1.15], "rotationY": -0.6 }
   ],
   "menu": [
-    { "id": "d1", "category": "Beverages", "name": "[Signature coffee]", "price": 0, "photo": null, "glb": null },
-    { "id": "d2", "category": "Beverages", "name": "[Cold brew]", "price": 0, "photo": null, "glb": null },
-    { "id": "d3", "category": "Savory", "name": "[Avocado toast]", "price": 0, "photo": null, "glb": null },
-    { "id": "d4", "category": "Savory", "name": "[Grilled sandwich]", "price": 0, "photo": null, "glb": null },
-    { "id": "d5", "category": "Sweet", "name": "[Cheesecake slice]", "price": 0, "photo": null, "glb": null },
-    { "id": "d6", "category": "Sweet", "name": "[Brownie]", "price": 0, "photo": null, "glb": null }
+    { "id": "d1", "category": "Beverages", "name": "Signature Latte", "price": 0, "photo": "/cafe/menu/d1.jpg", "glb": null },
+    { "id": "d2", "category": "Beverages", "name": "Iced Cold Brew", "price": 0, "photo": "/cafe/menu/d2.jpg", "glb": null },
+    { "id": "d3", "category": "Savory", "name": "Avocado Toast", "price": 0, "photo": "/cafe/menu/d3.jpg", "glb": null },
+    { "id": "d4", "category": "Savory", "name": "Grilled Cheese Sandwich", "price": 0, "photo": "/cafe/menu/d4.jpg", "glb": null },
+    { "id": "d5", "category": "Sweet", "name": "Berry Cheesecake", "price": 0, "photo": "/cafe/menu/d5.jpg", "glb": null },
+    { "id": "d6", "category": "Sweet", "name": "Fudge Brownie & Gelato", "price": 0, "photo": "/cafe/menu/d6.jpg", "glb": null }
   ],
   "events": [
     { "id": "day", "label": "Day", "description": "Bright natural light" },

@@ -87,14 +87,12 @@ export default function MenuSheet() {
                   <div className="dish-price">
                     {dish.price > 0 ? `₹${dish.price}` : '[price missing]'}
                   </div>
-                  {dish.glb && (
-                    <button
-                      className="dish-3d-btn"
-                      onClick={() => setActiveDish3d(dish)}
-                    >
-                      View in 3D
-                    </button>
-                  )}
+                  <button
+                    className="dish-3d-btn"
+                    onClick={() => setActiveDish3d(dish)}
+                  >
+                    360° 3D view
+                  </button>
                 </div>
                 {inCart ? (
                   <div className="dish-qty">

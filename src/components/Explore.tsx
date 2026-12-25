@@ -1,19 +1,16 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useShallow } from 'zustand/react/shallow'
 import { useCafeStore } from '../store/useCafeStore'
 import CafeRoom from './scene/CafeRoom'
 import CafeTables from './scene/CafeTables'
+import CafeTrees from './scene/CafeTrees'
 import CameraRig, { buildWalkthroughStops } from './scene/CameraRig'
 import EventLighting from './scene/EventLighting'
 import TablePanorama from './scene/TablePanorama'
 import PlacedDishes from './scene/PlacedDishes'
 import RoomGalleryFallback from './RoomGalleryFallback'
 import MenuButton from './MenuButton'
-
-gsap.registerPlugin(ScrollTrigger)
 
 function isWebGLSupported(): boolean {
   try {
@@ -39,6 +36,9 @@ export default function Explore() {
     exitTableView,
     setScreen,
     setWalkthroughProgress,
+    addToCart,
+    setQty,
+    setActiveDish3d,
     openMenu,
   } = useCafeStore(
     useShallow((s) => ({
@@ -52,14 +52,19 @@ export default function Explore() {
       exitTableView: s.exitTableView,
       setScreen: s.setScreen,
       setWalkthroughProgress: s.setWalkthroughProgress,
+      addToCart: s.addToCart,
+      setQty: s.setQty,
+      setActiveDish3d: s.setActiveDish3d,
       openMenu: s.openMenu,
     }))
   )
 
   const [webglOk] = useState(() => isWebGLSupported())
   const [sceneReady, setSceneReady] = useState(false)
+  const [freeLook, setFreeLook] = useState(false)
   const tables = content?.tables || []
   const events = content?.events || []
+  const menu = content?.menu || []
   const stops = useMemo(() => buildWalkthroughStops(tables), [tables])
   const selectedTable = tables.find((t) => t.id === selectedTableId) || null
 
@@ -93,27 +98,22 @@ export default function Explore() {
     }
   }, [tableViewActive, selectedTable])
 
+  // Native passive scroll listener for zero-lag mobile scrolling
   useEffect(() => {
-    if (!webglOk || tableViewActive) return
-    const track = scrollTrackRef.current
-    if (!track) return
-
-    const trigger = ScrollTrigger.create({
-      trigger: track,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: reducedMotion ? 0 : 0.4,
-      onUpdate: (self) => {
-        progressRef.current = self.progress
-        setProgress(self.progress)
-        setWalkthroughProgress(self.progress)
-      },
-    })
-
-    return () => {
-      trigger.kill()
+    if (!webglOk || tableViewActive || freeLook) return
+    const onScroll = () => {
+      const track = scrollTrackRef.current
+      if (!track) return
+      const maxScroll = Math.max(1, track.scrollHeight - window.innerHeight)
+      const p = Math.min(1, Math.max(0, window.scrollY / maxScroll))
+      progressRef.current = p
+      setProgress(p)
+      setWalkthroughProgress(p)
     }
-  }, [webglOk, tableViewActive, reducedMotion, setWalkthroughProgress])
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [webglOk, tableViewActive, freeLook, setWalkthroughProgress])
 
   if (!webglOk) {
     return <RoomGalleryFallback />
@@ -126,6 +126,7 @@ export default function Explore() {
   const activeStop = stops[activeStopIndex]
 
   const jumpToStop = (index: number) => {
+    setFreeLook(false)
     const track = scrollTrackRef.current
     if (!track) return
     const maxScroll = track.scrollHeight - window.innerHeight
@@ -140,7 +141,7 @@ export default function Explore() {
     <div className="page explore">
       <div className="explore-hud-top">
         <button
-          className="hud-pill"
+          className="hud-pill glass"
           onClick={() => {
             if (tableViewActive) {
               exitTableView()
@@ -152,18 +153,37 @@ export default function Explore() {
           {tableViewActive ? '← Back' : '← Entrance'}
         </button>
 
-        <div className="hud-title">{content?.name || '[CAFE NAME]'}</div>
+        {!tableViewActive ? (
+          <div className="mode-toggle glass" role="group" aria-label="Explore mode">
+            <button
+              type="button"
+              className={!freeLook ? 'active' : ''}
+              onClick={() => setFreeLook(false)}
+            >
+              Walkthrough
+            </button>
+            <button
+              type="button"
+              className={freeLook ? 'active' : ''}
+              onClick={() => setFreeLook(true)}
+            >
+              360° Look
+            </button>
+          </div>
+        ) : (
+          <div className="hud-title glass">{selectedTable?.label}</div>
+        )}
 
         <button
           className="hud-pill primary"
           onClick={() => setScreen('booking')}
         >
-          Skip to booking
+          Book
         </button>
       </div>
 
       {!sceneReady && (
-        <div className="scene-loading" role="status">
+        <div className="scene-loading glass" role="status">
           Loading 3D cafe…
         </div>
       )}
@@ -172,11 +192,10 @@ export default function Explore() {
         <Canvas
           dpr={[1, 2]}
           shadows
-          frameloop="demand"
           camera={{ position: [0, 1.55, 2.55], fov: 56, near: 0.1, far: 25 }}
           onCreated={() => setSceneReady(true)}
         >
-          <color attach="background" args={['#2e231b']} />
+          <color attach="background" args={['#241b14']} />
           <Suspense fallback={null}>
             {tableViewActive && panoUrl ? (
               <TablePanorama url={panoUrl} />
@@ -188,16 +207,20 @@ export default function Explore() {
                   selectedTable={selectedTable}
                 />
                 <CafeRoom />
+                <CafeTrees />
                 <CafeTables
-                  onSelectTable={enterTableView}
+                  onSelectTable={(id) => {
+                    setFreeLook(false)
+                    enterTableView(id)
+                  }}
                   hideMarkers={tableViewActive}
                 />
                 <PlacedDishes table={selectedTable} cart={cart} />
                 <CameraRig
                   stops={stops}
                   progressRef={progressRef}
-                  progress={progress}
                   tableViewActive={tableViewActive}
+                  freeLook={freeLook}
                   selectedTable={selectedTable}
                   reducedMotion={reducedMotion}
                 />
@@ -207,63 +230,73 @@ export default function Explore() {
         </Canvas>
       </div>
 
-      {!tableViewActive && (
+      {!tableViewActive && !freeLook && (
         <div
           ref={scrollTrackRef}
           className="scroll-track"
-          style={{ height: `${Math.max(3, stops.length) * 85}vh` }}
+          style={{ height: `${Math.max(3, stops.length) * 75}vh` }}
           aria-hidden="true"
         />
       )}
 
       {!tableViewActive && (
         <div className="explore-hud-bottom">
-          <div className="walkthrough-bar">
+          <div className="walkthrough-bar glass-dark">
             <div className="wt-meta">
-              <span className="wt-stop">{activeStop?.label}</span>
+              <span className="wt-stop">
+                {freeLook ? '360° Free Explore' : activeStop?.label}
+              </span>
               <span className="wt-count">
-                {activeStopIndex + 1} / {stops.length}
+                {freeLook
+                  ? 'Drag to look · Tap a table'
+                  : `${activeStopIndex + 1} / ${stops.length}`}
               </span>
             </div>
-            <div className="wt-track">
-              <div
-                className="wt-fill"
-                style={{ width: `${Math.round(progress * 100)}%` }}
-              />
-            </div>
-            <div className="wt-dots">
-              {stops.map((s, idx) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={idx === activeStopIndex ? 'active' : ''}
-                  onClick={() => jumpToStop(idx)}
-                  aria-label={`Jump to ${s.label}`}
-                />
-              ))}
-            </div>
-            {activeStop?.id === 'menu' ? (
+            {!freeLook && (
+              <>
+                <div className="wt-track">
+                  <div
+                    className="wt-fill"
+                    style={{ width: `${Math.round(progress * 100)}%` }}
+                  />
+                </div>
+                <div className="wt-dots">
+                  {stops.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={idx === activeStopIndex ? 'active' : ''}
+                      onClick={() => jumpToStop(idx)}
+                      aria-label={`Jump to ${s.label}`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+            {activeStop?.id === 'menu' && !freeLook ? (
               <button className="wt-action" onClick={openMenu}>
-                Open menu &amp; pre-order
+                Open full menu
               </button>
             ) : (
               <p className="wt-tip">
-                Scroll to walk through · Tap any table marker to sit
+                {freeLook
+                  ? 'Swipe 360° to explore · Tap any table marker to sit'
+                  : 'Scroll smoothly or switch to 360° Look · Tap a table to sit'}
               </p>
             )}
           </div>
         </div>
       )}
 
+      {/* Table simulation HUD with visible live menu strip */}
       {tableViewActive && selectedTable && (
-        <div className="explore-hud-bottom">
-          <div className="table-card">
+        <div className="explore-hud-bottom table-hud">
+          <div className="table-card glass">
             <div className="tc-head">
               <div>
                 <h2>{selectedTable.label}</h2>
                 <p className="tc-seats">
-                  {selectedTable.capacity} seats
-                  {panoUrl ? ' · 360° seated view (drag to look)' : ''}
+                  {selectedTable.capacity} seats · Drag 360° around table
                 </p>
               </div>
               {eventMode !== 'day' && (
@@ -284,11 +317,62 @@ export default function Explore() {
               ))}
             </div>
 
+            <div className="table-menu-strip" aria-label="Add dishes to table">
+              {menu.map((dish) => {
+                const inCart = cart.find((c) => c.dishId === dish.id)
+                return (
+                  <div
+                    key={dish.id}
+                    className={`tms-card ${inCart ? 'in-cart' : ''}`}
+                  >
+                    <div
+                      className="tms-thumb"
+                      onClick={() => setActiveDish3d(dish)}
+                      title="Tap for 360° dish view"
+                    >
+                      {dish.photo && (
+                        <img src={dish.photo} alt={dish.name} loading="lazy" />
+                      )}
+                      <span className="tms-360">360°</span>
+                    </div>
+                    <div className="tms-name">{dish.name}</div>
+                    {inCart ? (
+                      <div className="tms-qty">
+                        <button
+                          type="button"
+                          onClick={() => setQty(dish.id, inCart.qty - 1)}
+                          aria-label={`Remove ${dish.name}`}
+                        >
+                          −
+                        </button>
+                        <span>{inCart.qty}</span>
+                        <button
+                          type="button"
+                          onClick={() => setQty(dish.id, inCart.qty + 1)}
+                          aria-label={`Add ${dish.name}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="tms-add"
+                        onClick={() => addToCart(dish)}
+                      >
+                        + Place
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
             <button
               className="tc-book"
               onClick={() => setScreen('booking')}
             >
-              Book this table
+              Book this table{cart.length > 0 ? ` (${cart.reduce((a, b) => a + b.qty, 0)} items)` : ''}
             </button>
           </div>
         </div>

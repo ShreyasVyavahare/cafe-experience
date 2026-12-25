@@ -17,9 +17,10 @@ This file preserves architecture, asset state, and phase progress so work can re
 - `ceiling.jpg`: Cream ceiling with dark wood beams (`+Y`)
 
 ### Missing / Placeholder Assets (see `MISSING.md`)
+- `public/cafe/menu/d1.jpg`–`d6.jpg`: Real dish photos added (36–104 KB each).
 - `public/cafe/tables/<tableId>.jpg` (optional seated 360, 2:1)
-- `public/cafe/menu/<dishId>.jpg` and `<dishId>.glb` (< 3 MB)
-- `src/data/cafe.json`: placeholder cafe name, tagline, WhatsApp number, hours, table positions, menu prices (`0`), and dish photos.
+- `public/cafe/menu/<dishId>.glb` (optional custom `.glb`; procedural 3D models built in `DishModels.tsx` for `d1`–`d6`)
+- `src/data/cafe.json`: placeholder cafe name, tagline, WhatsApp number, hours, and dish prices (`0`).
 
 ## Visual Palette (sampled from room photos)
 - Sage wall: `#7E8B63`

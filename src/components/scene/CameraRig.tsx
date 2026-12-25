@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
+import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Table } from '../../store/useCafeStore'
 
@@ -51,26 +52,23 @@ export function buildWalkthroughStops(tables: Table[]): WalkthroughStop[] {
 export default function CameraRig({
   stops,
   progressRef,
-  progress,
   tableViewActive,
+  freeLook,
   selectedTable,
   reducedMotion,
 }: {
   stops: WalkthroughStop[]
   progressRef: React.MutableRefObject<number>
-  progress: number
   tableViewActive: boolean
+  freeLook: boolean
   selectedTable: Table | null
   reducedMotion: boolean
 }) {
-  const { camera, invalidate } = useThree()
+  const { camera } = useThree()
+  const smoothProgress = useRef(0)
   const currentLookAt = useRef(new THREE.Vector3(0, 1.35, -2.5))
   const desiredPos = useMemo(() => new THREE.Vector3(), [])
   const desiredLook = useMemo(() => new THREE.Vector3(), [])
-
-  useEffect(() => {
-    invalidate()
-  }, [progress, tableViewActive, selectedTable, invalidate])
 
   const { posCurve, lookCurve } = useMemo(() => {
     const posPts = stops.map((s) => new THREE.Vector3(...s.pos))
@@ -81,38 +79,75 @@ export default function CameraRig({
     }
   }, [stops])
 
-  useFrame((_, delta) => {
+  // Snap camera once when entering table view so OrbitControls takes over smoothly.
+  useEffect(() => {
     if (tableViewActive && selectedTable) {
-      // Seated eye-level camera for the selected table
       const [tx, ty, tz] = selectedTable.position
       const rot = selectedTable.rotationY || 0
-      const seatOffset = new THREE.Vector3(0, 1.18, 0.72).applyAxisAngle(
+      const seatOffset = new THREE.Vector3(0, 0.56, 0.92).applyAxisAngle(
         new THREE.Vector3(0, 1, 0),
         rot
       )
-      desiredPos.set(
-        THREE.MathUtils.clamp(tx + seatOffset.x, -2.6, 2.6),
-        ty + seatOffset.y,
-        THREE.MathUtils.clamp(tz + seatOffset.z, -2.6, 2.6)
+      camera.position.set(
+        THREE.MathUtils.clamp(tx + seatOffset.x, -2.5, 2.5),
+        ty + 0.78 + seatOffset.y,
+        THREE.MathUtils.clamp(tz + seatOffset.z, -2.5, 2.5)
       )
-      desiredLook.set(tx, ty + 0.82, tz)
-    } else {
-      const t = THREE.MathUtils.clamp(progressRef.current, 0, 1)
-      posCurve.getPointAt(t, desiredPos)
-      lookCurve.getPointAt(t, desiredLook)
+      camera.lookAt(tx, ty + 0.82, tz)
     }
+  }, [tableViewActive, selectedTable, camera])
 
-    const damp = reducedMotion ? 1 : 1 - Math.exp(-6 * Math.min(delta, 0.1))
-    const posDist = camera.position.distanceTo(desiredPos)
-    const lookDist = currentLookAt.current.distanceTo(desiredLook)
+  useFrame((_, delta) => {
+    if (tableViewActive || freeLook) return
 
-    if (posDist > 0.002 || lookDist > 0.002) {
-      camera.position.lerp(desiredPos, damp)
-      currentLookAt.current.lerp(desiredLook, damp)
-      camera.lookAt(currentLookAt.current)
-      invalidate()
-    }
+    const targetT = THREE.MathUtils.clamp(progressRef.current, 0, 1)
+    const damp = reducedMotion ? 1 : 1 - Math.exp(-9 * Math.min(delta, 0.1))
+    smoothProgress.current = THREE.MathUtils.lerp(
+      smoothProgress.current,
+      targetT,
+      damp
+    )
+
+    posCurve.getPointAt(smoothProgress.current, desiredPos)
+    lookCurve.getPointAt(smoothProgress.current, desiredLook)
+
+    camera.position.lerp(desiredPos, damp)
+    currentLookAt.current.lerp(desiredLook, damp)
+    camera.lookAt(currentLookAt.current)
   })
+
+  if (tableViewActive && selectedTable) {
+    const [tx, ty, tz] = selectedTable.position
+    return (
+      <OrbitControls
+        makeDefault
+        target={[tx, ty + 0.82, tz]}
+        enablePan={false}
+        enableDamping
+        dampingFactor={0.08}
+        minDistance={0.55}
+        maxDistance={1.65}
+        minPolarAngle={0.22}
+        maxPolarAngle={Math.PI * 0.48}
+      />
+    )
+  }
+
+  if (freeLook) {
+    return (
+      <OrbitControls
+        makeDefault
+        target={[0, 1.15, -0.3]}
+        enablePan={false}
+        enableDamping
+        dampingFactor={0.08}
+        minDistance={0.6}
+        maxDistance={3.4}
+        minPolarAngle={0.3}
+        maxPolarAngle={Math.PI * 0.54}
+      />
+    )
+  }
 
   return null
 }

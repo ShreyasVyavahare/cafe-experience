@@ -1,5 +1,28 @@
+import { useMemo } from 'react'
 import { Html } from '@react-three/drei'
+import * as THREE from 'three'
 import { useCafeStore, type Table } from '../../store/useCafeStore'
+
+function createWoodTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.fillStyle = '#7c4e2d'
+    ctx.fillRect(0, 0, 256, 256)
+    for (let y = 0; y < 256; y += 3) {
+      ctx.fillStyle =
+        y % 6 === 0 ? 'rgba(54, 30, 14, 0.22)' : 'rgba(165, 114, 72, 0.14)'
+      ctx.fillRect(0, y, 256, 2)
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  return tex
+}
 
 function Chair({
   position,
@@ -10,38 +33,56 @@ function Chair({
 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      {/* Seat cushion */}
-      <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.19, 0.19, 0.05, 16]} />
-        <meshStandardMaterial color="#6e7a56" roughness={0.85} />
+      {/* Plush sage-velvet seat cushion */}
+      <mesh position={[0, 0.455, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.195, 0.195, 0.048, 22]} />
+        <meshStandardMaterial color="#6a7753" roughness={0.88} />
       </mesh>
-      {/* Wooden seat frame */}
-      <mesh position={[0, 0.42, 0]} castShadow>
-        <cylinderGeometry args={[0.2, 0.2, 0.03, 16]} />
-        <meshStandardMaterial color="#6e472b" roughness={0.7} />
+      {/* Bentwood seat rim */}
+      <mesh position={[0, 0.422, 0]} castShadow>
+        <cylinderGeometry args={[0.205, 0.205, 0.028, 22]} />
+        <meshStandardMaterial color="#6f4528" roughness={0.55} />
       </mesh>
-      {/* Backrest */}
-      <mesh position={[0, 0.68, -0.17]} castShadow>
-        <boxGeometry args={[0.32, 0.24, 0.04]} />
-        <meshStandardMaterial color="#6e472b" roughness={0.7} />
+      {/* Curved bentwood backrest */}
+      <mesh
+        position={[0, 0.67, -0.02]}
+        rotation={[Math.PI / 2, 0, Math.PI * 0.2]}
+        castShadow
+      >
+        <torusGeometry args={[0.195, 0.022, 10, 24, Math.PI * 0.6]} />
+        <meshStandardMaterial color="#6f4528" roughness={0.55} />
       </mesh>
-      {/* Legs */}
+      {/* Backrest uprights */}
+      {[-0.14, 0.14].map((ux, idx) => (
+        <mesh
+          key={idx}
+          position={[ux, 0.55, -0.15]}
+          rotation={[0.08, 0, 0]}
+          castShadow
+        >
+          <cylinderGeometry args={[0.015, 0.015, 0.26, 8]} />
+          <meshStandardMaterial color="#5c3921" roughness={0.6} />
+        </mesh>
+      ))}
+      {/* Tapered splayed legs */}
       {[
-        [-0.13, 0.21, -0.13],
-        [0.13, 0.21, -0.13],
-        [-0.13, 0.21, 0.13],
-        [0.13, 0.21, 0.13],
-      ].map(([lx, ly, lz], idx) => (
-        <mesh key={idx} position={[lx, ly, lz]} castShadow>
-          <cylinderGeometry args={[0.02, 0.016, 0.42, 8]} />
-          <meshStandardMaterial color="#5c3b24" roughness={0.75} />
+        { pos: [-0.14, 0.21, -0.14] as [number, number, number], rot: [0.08, 0, -0.08] as [number, number, number] },
+        { pos: [0.14, 0.21, -0.14] as [number, number, number], rot: [0.08, 0, 0.08] as [number, number, number] },
+        { pos: [-0.14, 0.21, 0.14] as [number, number, number], rot: [-0.08, 0, -0.08] as [number, number, number] },
+        { pos: [0.14, 0.21, 0.14] as [number, number, number], rot: [-0.08, 0, 0.08] as [number, number, number] },
+      ].map((leg, idx) => (
+        <mesh key={idx} position={leg.pos} rotation={leg.rot} castShadow>
+          <cylinderGeometry args={[0.018, 0.012, 0.43, 10]} />
+          <meshStandardMaterial color="#5c3921" roughness={0.6} />
         </mesh>
       ))}
     </group>
   )
 }
 
-function getChairOffsets(capacity: number): Array<{ pos: [number, number, number]; rot: number }> {
+function getChairOffsets(
+  capacity: number
+): Array<{ pos: [number, number, number]; rot: number }> {
   if (capacity <= 2) {
     return [
       { pos: [0, 0, 0.56], rot: Math.PI },
@@ -69,17 +110,19 @@ function getChairOffsets(capacity: number): Array<{ pos: [number, number, number
 function SingleTable({
   table,
   selected,
+  woodTex,
   onSelect,
   hideMarkers,
 }: {
   table: Table
   selected: boolean
+  woodTex: THREE.CanvasTexture
   onSelect: (id: string) => void
   hideMarkers?: boolean
 }) {
   const isLarge = table.capacity >= 6
-  const topW = isLarge ? 1.25 : 0.85
-  const topD = isLarge ? 0.85 : 0.85
+  const topW = isLarge ? 1.25 : 0.88
+  const topD = isLarge ? 0.88 : 0.88
   const chairs = getChairOffsets(table.capacity)
 
   return (
@@ -91,35 +134,57 @@ function SingleTable({
         onSelect(table.id)
       }}
     >
-      {/* Tabletop */}
+      {/* Wood-grain tabletop */}
       <mesh position={[0, 0.75, 0]} castShadow receiveShadow>
-        <boxGeometry args={[topW, 0.045, topD]} />
+        <boxGeometry args={[topW, 0.042, topD]} />
         <meshStandardMaterial
-          color={selected ? '#9a653c' : '#7b4e2d'}
-          roughness={0.55}
+          map={woodTex}
+          color={selected ? '#d4a67e' : '#ffffff'}
+          roughness={0.38}
         />
       </mesh>
+      {/* Warm brass edge inlay */}
+      <mesh position={[0, 0.728, 0]}>
+        <boxGeometry args={[topW - 0.04, 0.008, topD - 0.04]} />
+        <meshStandardMaterial color="#3c2617" roughness={0.6} />
+      </mesh>
 
-      {/* Pedestal column */}
+      {/* Matte black cast-iron pedestal */}
       <mesh position={[0, 0.37, 0]} castShadow>
-        <cylinderGeometry args={[0.045, 0.055, 0.72, 12]} />
-        <meshStandardMaterial color="#2a2420" roughness={0.6} metalness={0.3} />
+        <cylinderGeometry args={[0.04, 0.052, 0.71, 16]} />
+        <meshStandardMaterial color="#211d1a" roughness={0.45} metalness={0.45} />
       </mesh>
 
-      {/* Base plate */}
-      <mesh position={[0, 0.015, 0]} receiveShadow>
-        <boxGeometry args={[0.42, 0.03, 0.42]} />
-        <meshStandardMaterial color="#241f1c" roughness={0.6} metalness={0.3} />
+      {/* Stepped cast-iron base */}
+      <mesh position={[0, 0.018, 0]} receiveShadow>
+        <cylinderGeometry args={[0.25, 0.28, 0.036, 20]} />
+        <meshStandardMaterial color="#1d1916" roughness={0.45} metalness={0.45} />
       </mesh>
 
-      {/* Small centerpiece pot */}
-      <mesh position={[0, 0.82, 0]} castShadow>
-        <cylinderGeometry args={[0.05, 0.04, 0.09, 12]} />
-        <meshStandardMaterial color="#e8dfd2" roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 0.9, 0]} castShadow>
-        <sphereGeometry args={[0.075, 10, 10]} />
-        <meshStandardMaterial color="#5c7a47" roughness={0.9} />
+      {/* Ceramic vase + multi-leaf herb centerpiece */}
+      <group position={[0, 0.77, -0.06]}>
+        <mesh position={[0, 0.042, 0]} castShadow>
+          <cylinderGeometry args={[0.036, 0.048, 0.084, 16]} />
+          <meshStandardMaterial color="#ede6da" roughness={0.65} />
+        </mesh>
+        {[-0.4, 0, 0.4].map((ang, i) => (
+          <mesh
+            key={i}
+            position={[Math.sin(ang) * 0.025, 0.11, Math.cos(ang) * 0.015]}
+            rotation={[0.25, ang, 0.2]}
+            scale={[0.8, 1.4, 0.35]}
+            castShadow
+          >
+            <sphereGeometry args={[0.032, 8, 8]} />
+            <meshStandardMaterial color="#527340" roughness={0.8} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Brass table tent */}
+      <mesh position={[0.18, 0.79, -0.14]} rotation={[0, -0.35, 0]} castShadow>
+        <coneGeometry args={[0.026, 0.048, 3]} />
+        <meshStandardMaterial color="#c49b4b" metalness={0.75} roughness={0.28} />
       </mesh>
 
       {/* Chairs */}
@@ -129,7 +194,7 @@ function SingleTable({
 
       {/* Tap marker */}
       {!hideMarkers && (
-        <Html position={[0, 1.22, 0]} center distanceFactor={6}>
+        <Html position={[0, 1.24, 0]} center distanceFactor={6}>
           <button
             type="button"
             className={`table-marker ${selected ? 'active' : ''}`}
@@ -157,6 +222,7 @@ export default function CafeTables({
 }) {
   const tables = useCafeStore((s) => s.content?.tables || [])
   const selectedTableId = useCafeStore((s) => s.selectedTableId)
+  const woodTex = useMemo(() => createWoodTexture(), [])
 
   return (
     <group name="cafe-tables">
@@ -165,6 +231,7 @@ export default function CafeTables({
           key={t.id}
           table={t}
           selected={t.id === selectedTableId}
+          woodTex={woodTex}
           onSelect={onSelectTable}
           hideMarkers={hideMarkers}
         />
