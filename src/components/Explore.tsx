@@ -273,6 +273,22 @@ export default function Explore() {
                 </div>
               </>
             )}
+            <div className="quick-tables" aria-label="Quick select table">
+              {tables.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={selectedTableId === t.id ? 'active' : ''}
+                  onClick={() => {
+                    setFreeLook(false)
+                    enterTableView(t.id)
+                  }}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
             {activeStop?.id === 'menu' && !freeLook ? (
               <button className="wt-action" onClick={openMenu}>
                 Open full menu
@@ -280,8 +296,8 @@ export default function Explore() {
             ) : (
               <p className="wt-tip">
                 {freeLook
-                  ? 'Swipe 360° to explore · Tap any table marker to sit'
-                  : 'Scroll smoothly or switch to 360° Look · Tap a table to sit'}
+                  ? 'Swipe 360° to explore · Tap any table above or in 3D'
+                  : 'Scroll smoothly or tap a table chip to sit'}
               </p>
             )}
           </div>

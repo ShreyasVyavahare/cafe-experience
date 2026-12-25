@@ -49,10 +49,10 @@ export default function PlacedDishes({
   return (
     <group name="placed-dishes">
       {visibleItems.map((item, idx) => {
-        const angle = (idx / Math.max(1, visibleItems.length)) * Math.PI * 2 + 0.4
-        const radius = visibleItems.length === 1 ? 0.14 : 0.23
+        const angle = (idx / Math.max(1, visibleItems.length)) * Math.PI * 1.4 + 0.35
+        const radius = visibleItems.length === 1 ? 0.22 : 0.26
         const ox = Math.cos(angle) * radius
-        const oz = Math.sin(angle) * radius
+        const oz = Math.sin(angle) * radius + 0.06
         const pos: [number, number, number] = [tx + ox, ty + 0.775, tz + oz]
 
         return item.glb ? (

@@ -421,7 +421,7 @@ button {
 
 /* ---------------- booking ---------------- */
 .booking {
-  padding: 24px 16px env(safe-area-inset-bottom, 24px);
+  padding: 24px 16px 96px;
   max-width: 460px;
   margin: 0 auto;
 }
@@ -431,7 +431,8 @@ button {
   margin-bottom: 20px;
 }
 
-.booking label {
+.booking label,
+.booking .field-label {
   display: block;
   font-size: 13px;
   font-weight: 600;
@@ -1040,12 +1041,42 @@ button {
 
 .mode-toggle button {
   min-height: 36px;
-  padding: 0 12px;
+  padding: 0 10px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
   color: var(--text-soft);
+  white-space: nowrap;
   transition: background 0.18s ease, color 0.18s ease;
+}
+
+.quick-tables {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+
+.quick-tables::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-tables button {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(250, 246, 238, 0.14);
+  border: 1px solid rgba(250, 246, 238, 0.24);
+  color: #faf6ee;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quick-tables button.active {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .mode-toggle button.active {

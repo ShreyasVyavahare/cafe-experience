@@ -220,7 +220,7 @@ export default function Booking() {
             : 'Pick a date to see opening hours'}
         </div>
 
-        <label>Time</label>
+        <span className="field-label">Time</span>
         <div className="slot-grid">
           {slots.map((slot) => (
             <button
@@ -272,7 +272,7 @@ export default function Booking() {
           ))}
         </select>
 
-        <label>Pre-order (from your cart)</label>
+        <span className="field-label">Pre-order (from your cart)</span>
         <div className="field-hint">
           {cart.length
             ? `${cart.reduce((a, b) => a + b.qty, 0)} item(s) added`

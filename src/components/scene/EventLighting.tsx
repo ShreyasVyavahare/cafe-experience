@@ -125,9 +125,9 @@ export default function EventLighting({
       {isBirthday && targetTable && (
         <BirthdayProps
           position={[
-            targetTable.position[0] - 0.16,
-            targetTable.position[1] + 0.77,
-            targetTable.position[2] + 0.08,
+            targetTable.position[0],
+            targetTable.position[1] + 0.772,
+            targetTable.position[2] - 0.16,
           ]}
         />
       )}

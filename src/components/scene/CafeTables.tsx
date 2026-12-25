@@ -194,7 +194,7 @@ function SingleTable({
 
       {/* Tap marker */}
       {!hideMarkers && (
-        <Html position={[0, 1.24, 0]} center distanceFactor={6}>
+        <Html position={[0, 1.18, 0]} center zIndexRange={[10, 0]}>
           <button
             type="button"
             className={`table-marker ${selected ? 'active' : ''}`}

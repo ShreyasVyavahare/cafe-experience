@@ -29,13 +29,13 @@ export function buildWalkthroughStops(tables: Table[]): WalkthroughStop[] {
 
   tables.forEach((t) => {
     const [tx, ty, tz] = t.position
-    const camX = THREE.MathUtils.clamp(tx * 0.72, -2.2, 2.2)
-    const camZ = THREE.MathUtils.clamp(tz + 1.3, -2.2, 2.5)
+    const camX = THREE.MathUtils.clamp(tx * 0.55, -1.9, 1.9)
+    const camZ = THREE.MathUtils.clamp(tz + 1.55, -2.0, 2.55)
     stops.push({
       id: t.id,
       label: t.label,
-      pos: [camX, ty + 1.45, camZ],
-      lookAt: [tx, ty + 0.78, tz],
+      pos: [camX, ty + 1.48, camZ],
+      lookAt: [tx, ty + 0.88, tz],
     })
   })
 
@@ -64,11 +64,23 @@ export default function CameraRig({
   selectedTable: Table | null
   reducedMotion: boolean
 }) {
-  const { camera } = useThree()
+  const { camera, size } = useThree()
   const smoothProgress = useRef(0)
   const currentLookAt = useRef(new THREE.Vector3(0, 1.35, -2.5))
   const desiredPos = useMemo(() => new THREE.Vector3(), [])
   const desiredLook = useMemo(() => new THREE.Vector3(), [])
+
+  // Widen FOV on portrait mobile screens so tables stay framed.
+  useEffect(() => {
+    if (camera instanceof THREE.PerspectiveCamera) {
+      const aspect = size.width / Math.max(1, size.height)
+      const nextFov = aspect < 0.85 ? 72 : 56
+      if (camera.fov !== nextFov) {
+        camera.fov = nextFov
+        camera.updateProjectionMatrix()
+      }
+    }
+  }, [camera, size.width, size.height])
 
   const { posCurve, lookCurve } = useMemo(() => {
     const posPts = stops.map((s) => new THREE.Vector3(...s.pos))
