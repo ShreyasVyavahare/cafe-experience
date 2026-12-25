@@ -1,20 +1,23 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap');
 
 :root {
-  /* Warm neutral palette taken as a starting point from cafe photos.
-     Replace with colours sampled from the real cafe photos. */
-  --bg: #faf7f1;
+  /* Warm sage, terracotta, and espresso palette sampled from cafe room photos */
+  --bg: #faf6ee;
   --surface: #ffffff;
-  --text: #3d2f24;
-  --text-soft: #6e5e52;
-  --accent: #a65d2f;      /* warm terracotta */
-  --accent-hover: #8b4a24;
-  --accent-soft: #f3e3d4;
-  --border: #e7dccf;
-  --muted: #9a8778;
+  --text: #2e231b;
+  --text-soft: #635144;
+  --accent: #b86b49;      /* terracotta hex tile */
+  --accent-hover: #9b5537;
+  --accent-soft: #f3e4d8;
+  --sage: #7e8b63;        /* cafe wall sage */
+  --sage-soft: #edf0e6;
+  --wood: #5c3b24;
+  --brass: #c49b4b;
+  --border: #e4dacb;
+  --muted: #8c7a6b;
 
   --radius: 14px;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  --shadow: 0 10px 30px rgba(46, 35, 27, 0.1);
 
   --font-display: 'Playfair Display', Georgia, serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
@@ -554,4 +557,179 @@ button {
   overflow: hidden;
   clip: rect(0 0 0 0);
   border: 0;
+}
+
+/* ---------------- menu stepper & 3d trigger ---------------- */
+.dish-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 2px 4px;
+}
+
+.dish-qty button {
+  min-width: 36px;
+  min-height: 40px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dish-qty span {
+  min-width: 18px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.dish-3d-btn {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sage);
+  background: var(--sage-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.empty-cat {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  margin-top: 20px;
+}
+
+/* ---------------- 3D explore & HUD ---------------- */
+.explore {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #221a14;
+}
+
+.canvas-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.explore-hud-top {
+  position: fixed;
+  top: env(safe-area-inset-top, 12px);
+  left: 12px;
+  right: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.explore-hud-top > * {
+  pointer-events: auto;
+}
+
+.hud-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(46, 35, 27, 0.72);
+  backdrop-filter: blur(8px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 44vw;
+}
+
+.hud-pill {
+  min-height: var(--btn-min);
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(250, 246, 238, 0.92);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.hud-pill.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.explore-hud-bottom {
+  position: fixed;
+  left: 14px;
+  right: 84px;
+  bottom: max(20px, env(safe-area-inset-bottom, 20px));
+  z-index: 25;
+  pointer-events: none;
+}
+
+.hud-hint {
+  margin: 0;
+  display: inline-block;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(46, 35, 27, 0.78);
+  backdrop-filter: blur(8px);
+  color: #faf6ee;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.table-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(250, 246, 238, 0.94);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  border: 2px solid rgba(184, 107, 73, 0.4);
+  cursor: pointer;
+}
+
+.table-marker.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: #fff;
+}
+
+.table-marker .tm-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
+.table-marker.active .tm-dot {
+  background: #fff;
+}
+
+.table-marker .tm-cap {
+  opacity: 0.75;
+  font-weight: 500;
 }

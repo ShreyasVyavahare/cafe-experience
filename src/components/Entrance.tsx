@@ -35,7 +35,7 @@ export default function Entrance() {
       <div className="content">
         <h1>{name}</h1>
         <p className="oneLine">{oneLine}</p>
-        <button className="walkin" onClick={() => setScreen('home')}>
+        <button className="walkin" onClick={() => setScreen('explore')}>
           Walk in
         </button>
         <p className="hint">Scroll to walk through</p>

@@ -12,17 +12,17 @@
     "sunday": ["09:00", "18:00"]
   },
   "tables": [
-    { "id": "t1", "label": "Table 1", "capacity": 4 },
-    { "id": "t2", "label": "Table 2", "capacity": 2 },
-    { "id": "t3", "label": "Table 3", "capacity": 6 }
+    { "id": "t1", "label": "Table 1 · Banquette", "capacity": 4, "position": [-1.75, 0, -0.7], "rotationY": 0.25 },
+    { "id": "t2", "label": "Table 2 · Window", "capacity": 2, "position": [1.65, 0, -0.8], "rotationY": -0.3 },
+    { "id": "t3", "label": "Table 3 · Corner", "capacity": 6, "position": [1.5, 0, 1.15], "rotationY": -0.6 }
   ],
   "menu": [
-    { "id": "d1", "category": "Beverages", "name": "[Signature coffee]", "price": 0, "photo": null },
-    { "id": "d2", "category": "Beverages", "name": "[Cold brew]", "price": 0, "photo": null },
-    { "id": "d3", "category": "Savory", "name": "[Avocado toast]", "price": 0, "photo": null },
-    { "id": "d4", "category": "Savory", "name": "[Grilled sandwich]", "price": 0, "photo": null },
-    { "id": "d5", "category": "Sweet", "name": "[Cheesecake slice]", "price": 0, "photo": null },
-    { "id": "d6", "category": "Sweet", "name": "[Brownie]", "price": 0, "photo": null }
+    { "id": "d1", "category": "Beverages", "name": "[Signature coffee]", "price": 0, "photo": null, "glb": null },
+    { "id": "d2", "category": "Beverages", "name": "[Cold brew]", "price": 0, "photo": null, "glb": null },
+    { "id": "d3", "category": "Savory", "name": "[Avocado toast]", "price": 0, "photo": null, "glb": null },
+    { "id": "d4", "category": "Savory", "name": "[Grilled sandwich]", "price": 0, "photo": null, "glb": null },
+    { "id": "d5", "category": "Sweet", "name": "[Cheesecake slice]", "price": 0, "photo": null, "glb": null },
+    { "id": "d6", "category": "Sweet", "name": "[Brownie]", "price": 0, "photo": null, "glb": null }
   ],
   "events": [
     { "id": "day", "label": "Day", "description": "Bright natural light" },

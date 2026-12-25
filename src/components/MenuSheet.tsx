@@ -1,17 +1,26 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useCafeStore } from '../store/useCafeStore'
 
 export default function MenuSheet() {
-  const { menuOpen, content, cart, closeMenu, toggleMenu, addToCart, setScreen } =
-    useCafeStore((s) => ({
-      menuOpen: s.menuOpen,
-      content: s.content,
-      cart: s.cart,
-      closeMenu: s.closeMenu,
-      toggleMenu: s.toggleMenu,
-      addToCart: s.addToCart,
-      setScreen: s.setScreen,
-    }))
+  const {
+    menuOpen,
+    content,
+    cart,
+    closeMenu,
+    addToCart,
+    setQty,
+    setScreen,
+    setActiveDish3d,
+  } = useCafeStore((s) => ({
+    menuOpen: s.menuOpen,
+    content: s.content,
+    cart: s.cart,
+    closeMenu: s.closeMenu,
+    addToCart: s.addToCart,
+    setQty: s.setQty,
+    setScreen: s.setScreen,
+    setActiveDish3d: s.setActiveDish3d,
+  }))
 
   const categories =
     content?.menu
@@ -19,40 +28,31 @@ export default function MenuSheet() {
       .filter((c, i, arr) => arr.indexOf(c) === i) || []
   const [activeCat, setActiveCat] = useState<string>(categories[0] || '')
 
-  const items = (content?.menu || []).filter((d) => d.category === activeCat)
+  const effectiveCat = activeCat || categories[0] || ''
+  const items = (content?.menu || []).filter((d) => d.category === effectiveCat)
 
   const cartTotal = cart.reduce((a, b) => a + b.price * b.qty, 0)
   const cartQty = cart.reduce((a, b) => a + b.qty, 0)
-
-  // When the sheet opens, push history so the phone's back button closes it.
-  useEffect(() => {
-    if (!menuOpen) return
-    history.pushState({ menu: 1 }, '', location.pathname + '?menu=1')
-    const onPop = (e: PopStateEvent) => {
-      if (e.state?.menu !== 1) {
-        closeMenu()
-      }
-    }
-    window.addEventListener('popstate', onPop)
-    return () => {
-      window.removeEventListener('popstate', onPop)
-      try {
-        history.replaceState({}, '', location.pathname)
-      } catch {
-        // ignore
-      }
-    }
-  }, [menuOpen, closeMenu])
 
   if (!menuOpen) return null
 
   return (
     <div className="menu-overlay" onClick={closeMenu}>
-      <div className="menu-sheet" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="menu-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Cafe menu"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="handle" aria-hidden="true" />
         <header>
           <h2>Menu</h2>
-          <button className="close-btn" onClick={closeMenu} aria-label="Close menu">
+          <button
+            className="close-btn"
+            onClick={closeMenu}
+            aria-label="Close menu"
+          >
             ✕
           </button>
         </header>
@@ -60,7 +60,7 @@ export default function MenuSheet() {
           {categories.map((cat) => (
             <button
               key={cat}
-              className={activeCat === cat ? 'active' : ''}
+              className={effectiveCat === cat ? 'active' : ''}
               onClick={() => setActiveCat(cat)}
             >
               {cat}
@@ -68,43 +68,76 @@ export default function MenuSheet() {
           ))}
         </div>
         <div className="dish-list">
-          {items.map((dish) => (
-            <div key={dish.id} className="dish-row">
-              <div className="dish-photo">
-                {dish.photo ? (
-                  <img src={dish.photo} alt={dish.name} />
+          {items.map((dish) => {
+            const inCart = cart.find((c) => c.dishId === dish.id)
+            return (
+              <div key={dish.id} className="dish-row">
+                <div className="dish-photo">
+                  {dish.photo ? (
+                    <img src={dish.photo} alt={dish.name} loading="lazy" />
+                  ) : (
+                    `[photo missing]`
+                  )}
+                </div>
+                <div className="dish-info">
+                  <div className="dish-name">{dish.name}</div>
+                  <div className="dish-price">
+                    {dish.price > 0 ? `₹${dish.price}` : '[price missing]'}
+                  </div>
+                  {dish.glb && (
+                    <button
+                      className="dish-3d-btn"
+                      onClick={() => setActiveDish3d(dish)}
+                    >
+                      View in 3D
+                    </button>
+                  )}
+                </div>
+                {inCart ? (
+                  <div className="dish-qty">
+                    <button
+                      aria-label={`Remove one ${dish.name}`}
+                      onClick={() => setQty(dish.id, inCart.qty - 1)}
+                    >
+                      −
+                    </button>
+                    <span>{inCart.qty}</span>
+                    <button
+                      aria-label={`Add one ${dish.name}`}
+                      onClick={() => setQty(dish.id, inCart.qty + 1)}
+                    >
+                      +
+                    </button>
+                  </div>
                 ) : (
-                  `[photo missing]`
+                  <button
+                    className="dish-add"
+                    onClick={() => addToCart(dish)}
+                  >
+                    Add
+                  </button>
                 )}
               </div>
-              <div className="dish-info">
-                <div className="dish-name">{dish.name}</div>
-                <div className="dish-price">
-                  {dish.price > 0 ? `₹${dish.price}` : '[price missing]'}
-                </div>
-              </div>
-              <button
-                className="dish-add"
-                onClick={() => {
-                  addToCart(dish)
-                  toggleMenu()
-                }}
-              >
-                Add
-              </button>
-            </div>
-          ))}
+            )
+          })}
           {items.length === 0 && (
-            <p style={{ color: '#9a8778', fontSize: 14, textAlign: 'center', marginTop: 20 }}>
-              No dishes in this category yet.
-            </p>
+            <p className="empty-cat">No dishes in this category yet.</p>
           )}
         </div>
         {cartQty > 0 && (
           <div className="cart-summary">
-            <div>Cart: {cartQty} item{cartQty > 1 ? 's' : ''} · ₹{cartTotal}</div>
-            <button className="book-cart" onClick={() => { toggleMenu(); setScreen('booking') }}>
-              Pre-order & book
+            <div>
+              Cart: {cartQty} item{cartQty > 1 ? 's' : ''} ·{' '}
+              {cartTotal > 0 ? `₹${cartTotal}` : '[prices pending]'}
+            </div>
+            <button
+              className="book-cart"
+              onClick={() => {
+                closeMenu()
+                setScreen('booking')
+              }}
+            >
+              Pre-order &amp; book
             </button>
           </div>
         )}

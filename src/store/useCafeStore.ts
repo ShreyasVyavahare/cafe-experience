@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
-export type Screen = 'entrance' | 'home' | 'booking'
+export type Screen = 'entrance' | 'explore' | 'booking'
+export type EventModeId = 'day' | 'candlelight' | 'birthday'
 
 export interface Dish {
   id: string
@@ -8,16 +9,19 @@ export interface Dish {
   name: string
   price: number
   photo: string | null
+  glb?: string | null
 }
 
 export interface Table {
   id: string
   label: string
   capacity: number
+  position: [number, number, number]
+  rotationY?: number
 }
 
 export interface EventMode {
-  id: string
+  id: EventModeId
   label: string
   description: string
 }
@@ -37,13 +41,14 @@ export interface CartItem {
   name: string
   price: number
   qty: number
+  glb?: string | null
 }
 
 export interface BookingForm {
   date: string
   time: string
   guests: number
-  eventId: string | null
+  eventId: EventModeId | null
   preOrder: string[]
   name: string
   phone: string
@@ -54,6 +59,10 @@ interface CafeState {
   screen: Screen
   menuOpen: boolean
   selectedTableId: string | null
+  tableViewActive: boolean
+  eventMode: EventModeId
+  walkthroughProgress: number
+  activeDish3d: Dish | null
   cart: CartItem[]
   booking: BookingForm
   setContent: (c: CafeContent) => void
@@ -62,6 +71,11 @@ interface CafeState {
   closeMenu: () => void
   toggleMenu: () => void
   selectTable: (id: string | null) => void
+  enterTableView: (id: string) => void
+  exitTableView: () => void
+  setEventMode: (mode: EventModeId) => void
+  setWalkthroughProgress: (p: number) => void
+  setActiveDish3d: (dish: Dish | null) => void
   addToCart: (dish: Dish) => void
   removeFromCart: (dishId: string) => void
   setQty: (dishId: string, qty: number) => void
@@ -74,12 +88,16 @@ export const useCafeStore = create<CafeState>((set) => ({
   screen: 'entrance',
   menuOpen: false,
   selectedTableId: null,
+  tableViewActive: false,
+  eventMode: 'day',
+  walkthroughProgress: 0,
+  activeDish3d: null,
   cart: [],
   booking: {
     date: '',
     time: '',
     guests: 1,
-    eventId: null,
+    eventId: 'day',
     preOrder: [],
     name: '',
     phone: '',
@@ -90,6 +108,20 @@ export const useCafeStore = create<CafeState>((set) => ({
   closeMenu: () => set({ menuOpen: false }),
   toggleMenu: () => set((s) => ({ menuOpen: !s.menuOpen })),
   selectTable: (id) => set({ selectedTableId: id }),
+  enterTableView: (id) =>
+    set({
+      screen: 'explore',
+      selectedTableId: id,
+      tableViewActive: true,
+    }),
+  exitTableView: () => set({ tableViewActive: false }),
+  setEventMode: (mode) =>
+    set((s) => ({
+      eventMode: mode,
+      booking: { ...s.booking, eventId: mode },
+    })),
+  setWalkthroughProgress: (p) => set({ walkthroughProgress: p }),
+  setActiveDish3d: (dish) => set({ activeDish3d: dish }),
   addToCart: (dish) =>
     set((s) => {
       const existing = s.cart.find((i) => i.dishId === dish.id)
@@ -103,7 +135,13 @@ export const useCafeStore = create<CafeState>((set) => ({
       return {
         cart: [
           ...s.cart,
-          { dishId: dish.id, name: dish.name, price: dish.price, qty: 1 },
+          {
+            dishId: dish.id,
+            name: dish.name,
+            price: dish.price,
+            qty: 1,
+            glb: dish.glb ?? null,
+          },
         ],
       }
     }),
@@ -119,15 +157,15 @@ export const useCafeStore = create<CafeState>((set) => ({
   setBookingField: (k, v) =>
     set((s) => ({ booking: { ...s.booking, [k]: v } })),
   resetBooking: () =>
-    set({
+    set((s) => ({
       booking: {
         date: '',
         time: '',
         guests: 1,
-        eventId: null,
+        eventId: s.eventMode,
         preOrder: [],
         name: '',
         phone: '',
       },
-    }),
+    })),
 }))
