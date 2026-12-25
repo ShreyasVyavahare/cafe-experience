@@ -1,0 +1,32 @@
+{
+  "name": "[CAFE NAME]",
+  "oneLine": "[One-line tagline describing the cafe]",
+  "whatsapp": "+91XXXXXXXXXX",
+  "hours": {
+    "monday": ["08:00", "18:00"],
+    "tuesday": ["08:00", "18:00"],
+    "wednesday": ["08:00", "18:00"],
+    "thursday": ["08:00", "18:00"],
+    "friday": ["08:00", "22:00"],
+    "saturday": ["09:00", "22:00"],
+    "sunday": ["09:00", "18:00"]
+  },
+  "tables": [
+    { "id": "t1", "label": "Table 1", "capacity": 4 },
+    { "id": "t2", "label": "Table 2", "capacity": 2 },
+    { "id": "t3", "label": "Table 3", "capacity": 6 }
+  ],
+  "menu": [
+    { "id": "d1", "category": "Beverages", "name": "[Signature coffee]", "price": 0, "photo": null },
+    { "id": "d2", "category": "Beverages", "name": "[Cold brew]", "price": 0, "photo": null },
+    { "id": "d3", "category": "Savory", "name": "[Avocado toast]", "price": 0, "photo": null },
+    { "id": "d4", "category": "Savory", "name": "[Grilled sandwich]", "price": 0, "photo": null },
+    { "id": "d5", "category": "Sweet", "name": "[Cheesecake slice]", "price": 0, "photo": null },
+    { "id": "d6", "category": "Sweet", "name": "[Brownie]", "price": 0, "photo": null }
+  ],
+  "events": [
+    { "id": "day", "label": "Day", "description": "Bright natural light" },
+    { "id": "candlelight", "label": "Candlelight dinner", "description": "Warm dim light for two" },
+    { "id": "birthday", "label": "Birthday", "description": "Celebration setup" }
+  ]
+}

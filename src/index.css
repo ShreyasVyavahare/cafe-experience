@@ -1,0 +1,557 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  /* Warm neutral palette taken as a starting point from cafe photos.
+     Replace with colours sampled from the real cafe photos. */
+  --bg: #faf7f1;
+  --surface: #ffffff;
+  --text: #3d2f24;
+  --text-soft: #6e5e52;
+  --accent: #a65d2f;      /* warm terracotta */
+  --accent-hover: #8b4a24;
+  --accent-soft: #f3e3d4;
+  --border: #e7dccf;
+  --muted: #9a8778;
+
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --btn-min: 44px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------- floating menu button (every screen) ---------------- */
+.menu-float {
+  position: fixed;
+  right: 16px;
+  bottom: 24px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max(56px, var(--btn-min));
+  height: max(56px, var(--btn-min));
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(166, 93, 47, 0.35);
+  border: 3px solid var(--bg);
+}
+
+.menu-float:hover {
+  background: var(--accent-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------- entrance ---------------- */
+.entrance {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.entrance .content {
+  max-width: 420px;
+}
+
+.entrance h1 {
+  font-size: clamp(34px, 9vw, 56px);
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.entrance .oneLine {
+  font-size: clamp(17px, 4vw, 21px);
+  color: var(--text-soft);
+  margin-bottom: 34px;
+}
+
+.entrance .walkin {
+  width: max(220px, 60vw);
+  min-height: var(--btn-min);
+  padding: 14px 24px;
+  border-radius: 10px;
+  background: var(--text);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.entrance .walkin:hover {
+  background: #2a2018;
+}
+
+.entrance .hint {
+  margin-top: 30px;
+  font-size: 15px;
+  color: var(--text-soft);
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.entrance .hint button {
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.entrance .hint button.skip {
+  color: var(--muted);
+  margin-left: auto;
+}
+
+/* ---------------- home ---------------- */
+.home {
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.home h1 {
+  font-size: clamp(28px, 8vw, 40px);
+  margin-bottom: 6px;
+}
+
+.home p {
+  color: var(--text-soft);
+  text-align: center;
+  margin: 0 0 10px;
+}
+
+.home .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+}
+
+.home .actions button {
+  width: 100%;
+  min-height: var(--btn-min);
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.home .actions button.primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  box-shadow: 0 8px 18px rgba(166, 93, 47, 0.3);
+}
+
+.home .actions button.primary:hover {
+  background: var(--accent-hover);
+}
+
+/* ---------------- menu sheet (bottom sheet) ---------------- */
+.menu-open {
+  overflow: hidden;
+}
+
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(61, 47, 36, 0.35);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.menu-sheet {
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface);
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 24px 20px env(safe-area-inset-bottom, 20px) 20px;
+  box-shadow: var(--shadow);
+  max-height: 84vh;
+  overflow: auto;
+  position: relative;
+}
+
+.menu-sheet .handle {
+  width: 32px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 18px;
+}
+
+.menu-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.menu-sheet h2 {
+  font-size: 24px;
+}
+
+.close-btn {
+  font-size: 24px;
+  color: var(--text-soft);
+  line-height: 1;
+  padding: 4px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs button {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-soft);
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.tabs button.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.dish-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dish-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.dish-photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--muted);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.dish-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dish-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dish-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.dish-price {
+  font-size: 14px;
+  color: var(--text-soft);
+  margin-top: 2px;
+}
+
+.dish-add {
+  min-height: var(--btn-min);
+  min-width: var(--btn-min);
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.dish-add:hover {
+  background: var(--accent-hover);
+}
+
+.cart-summary {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.cart-summary button.book-cart {
+  margin-top: 8px;
+  width: 100%;
+  min-height: var(--btn-min);
+  border-radius: 10px;
+  background: var(--text);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+/* ---------------- booking ---------------- */
+.booking {
+  padding: 24px 16px env(safe-area-inset-bottom, 24px);
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.booking h1 {
+  font-size: clamp(24px, 7vw, 30px);
+  margin-bottom: 20px;
+}
+
+.booking label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+}
+
+.booking input,
+.booking select {
+  width: 100%;
+  min-height: var(--btn-min);
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.booking input:focus,
+.booking select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(166, 93, 47, 0.15);
+}
+
+.booking .error {
+  color: #a63d3d;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.booking .field-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.booking .slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.booking .slot-grid button {
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 14px;
+  color: var(--text);
+}
+
+.booking .slot-grid button.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.booking .summary {
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+}
+
+.booking .summary p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.booking .summary .label {
+  color: var(--text-soft);
+}
+
+.booking .request {
+  width: 100%;
+  min-height: var(--btn-min);
+  margin-top: 20px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: var(--text);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.booking .request:hover {
+  background: #2a2018;
+}
+
+.booking .request:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.booking .note {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+/* ---------------- back header (used on deeper screens) ---------------- */
+.back-header {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-soft);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.back-btn:hover {
+  background: var(--bg);
+}
+
+/* misc */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+}
