@@ -1,7 +1,7 @@
 import { Component, Suspense, type ReactNode } from 'react'
 import { useGLTF } from '@react-three/drei'
 import type { CartItem, Table } from '../../store/useCafeStore'
-import DishModel3D from './DishModels'
+import PhysicsDish from './PhysicsDish'
 
 class ModelErrorBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },
@@ -58,16 +58,16 @@ export default function PlacedDishes({
         return item.glb ? (
           <ModelErrorBoundary
             key={item.dishId}
-            fallback={<DishModel3D dishId={item.dishId} position={pos} />}
+            fallback={<PhysicsDish dishId={item.dishId} position={pos} />}
           >
             <Suspense
-              fallback={<DishModel3D dishId={item.dishId} position={pos} />}
+              fallback={<PhysicsDish dishId={item.dishId} position={pos} />}
             >
               <GlbDish url={item.glb} position={pos} />
             </Suspense>
           </ModelErrorBoundary>
         ) : (
-          <DishModel3D key={item.dishId} dishId={item.dishId} position={pos} />
+          <PhysicsDish key={item.dishId} dishId={item.dishId} position={pos} />
         )
       })}
     </group>

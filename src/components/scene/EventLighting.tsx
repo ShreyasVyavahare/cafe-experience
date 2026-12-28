@@ -1,8 +1,34 @@
-import { useEffect } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import * as THREE from 'three'
 import type { EventModeId, Table } from '../../store/useCafeStore'
 
+/**
+ * A flickering flame with an emissive glow sprite so candlelight feels alive
+ * without needing WebGL post-processing bloom.
+ */
 function CandleProp({ position }: { position: [number, number, number] }) {
+  const flameRef = useRef<THREE.Mesh>(null)
+  const glowRef = useRef<THREE.Mesh>(null)
+  const lightRef = useRef<THREE.PointLight>(null)
+  const flickerRef = useRef(Math.random() * 100)
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime * 6 + flickerRef.current
+    // Random-ish flicker: scale + intensity jitter.
+    const flick = 0.85 + Math.sin(t * 2.3) * 0.08 + Math.sin(t * 0.7) * 0.04
+    if (flameRef.current) {
+      flameRef.current.scale.set(1, flick, 1)
+      flameRef.current.position.y = 0.12 + (1 - flick) * 0.01
+    }
+    if (glowRef.current) {
+      glowRef.current.scale.setScalar(0.9 + flick * 0.25)
+    }
+    if (lightRef.current) {
+      lightRef.current.intensity = 0.9 + flick * 0.35
+    }
+  })
+
   return (
     <group position={position}>
       {/* Brass holder */}
@@ -15,20 +41,38 @@ function CandleProp({ position }: { position: [number, number, number] }) {
         <cylinderGeometry args={[0.025, 0.025, 0.08, 12]} />
         <meshStandardMaterial color="#fbf5e8" roughness={0.6} />
       </mesh>
-      {/* Flame */}
-      <mesh position={[0, 0.12, 0]}>
-        <coneGeometry args={[0.011, 0.03, 8]} />
+      {/* Flame (emissive) */}
+      <mesh
+        ref={flameRef}
+        position={[0, 0.12, 0]}
+        scale={[1, 1, 1]}
+      >
+        <coneGeometry args={[0.011, 0.032, 8]} />
         <meshStandardMaterial
           color="#ffcf70"
           emissive="#ff9b2e"
-          emissiveIntensity={2.2}
+          emissiveIntensity={4}
+        />
+      </mesh>
+      {/* Glow sprite around flame */}
+      <mesh
+        ref={glowRef}
+        position={[0, 0.135, 0]}
+        scale={[0.5, 0.5, 0.5]}
+      >
+        <sphereGeometry args={[0.03, 12, 12]} />
+        <meshStandardMaterial
+          color="#ffcf70"
+          emissive="#ffb74d"
+          emissiveIntensity={2}
         />
       </mesh>
       <pointLight
+        ref={lightRef}
         position={[0, 0.18, 0]}
         color="#ffaa4c"
-        intensity={1.1}
-        distance={3.2}
+        intensity={1.2}
+        distance={3.4}
         decay={2}
       />
     </group>
@@ -65,7 +109,7 @@ function BirthdayProps({ position }: { position: [number, number, number] }) {
             <meshStandardMaterial
               color="#ffd166"
               emissive="#ff9f1c"
-              emissiveIntensity={2}
+              emissiveIntensity={3}
             />
           </mesh>
         </group>
@@ -73,8 +117,9 @@ function BirthdayProps({ position }: { position: [number, number, number] }) {
       <pointLight
         position={[0, 0.3, 0]}
         color="#ffd4a3"
-        intensity={0.9}
-        distance={2.8}
+        intensity={1.1}
+        distance={3.2}
+        decay={2}
       />
     </group>
   )
@@ -102,13 +147,13 @@ export default function EventLighting({
   return (
     <group name="event-lighting">
       <ambientLight
-        intensity={isCandle ? 0.24 : isBirthday ? 0.65 : 0.85}
-        color={isCandle ? '#4b2d1b' : isBirthday ? '#fff1e6' : '#fff8ec'}
+        intensity={isCandle ? 0.18 : isBirthday ? 0.55 : 0.75}
+        color={isCandle ? '#3a1f12' : isBirthday ? '#ffeadd' : '#fff8ec'}
       />
       <directionalLight
         position={[2.2, 3.1, 1.2]}
-        intensity={isCandle ? 0.28 : isBirthday ? 0.95 : 1.18}
-        color={isCandle ? '#ffba7a' : isBirthday ? '#ffe8d6' : '#fff2dc'}
+        intensity={isCandle ? 0.18 : isBirthday ? 0.9 : 1.1}
+        color={isCandle ? '#ff9d63' : isBirthday ? '#ffe8d6' : '#fff2dc'}
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}

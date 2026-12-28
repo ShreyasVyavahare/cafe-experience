@@ -11,6 +11,9 @@ import TablePanorama from './scene/TablePanorama'
 import PlacedDishes from './scene/PlacedDishes'
 import RoomGalleryFallback from './RoomGalleryFallback'
 import MenuButton from './MenuButton'
+import { MouseProvider } from './scene/useMouseTracker'
+import SoundToggle from './SoundToggle'
+import { useSound } from './scene/useSound'
 
 function isWebGLSupported(): boolean {
   try {
@@ -72,6 +75,7 @@ export default function Explore() {
   const progressRef = useRef(0)
   const [progress, setProgress] = useState(0)
   const [panoUrl, setPanoUrl] = useState<string | null>(null)
+  const { play } = useSound()
   const [reducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -139,6 +143,7 @@ export default function Explore() {
 
   return (
     <div className="page explore">
+      {!reducedMotion && <div className="explore-vignette" aria-hidden="true" />}
       <div className="explore-hud-top">
         <button
           className="hud-pill glass"
@@ -174,6 +179,8 @@ export default function Explore() {
           <div className="hud-title glass">{selectedTable?.label}</div>
         )}
 
+        <SoundToggle />
+
         <button
           className="hud-pill primary"
           onClick={() => setScreen('booking')}
@@ -195,38 +202,40 @@ export default function Explore() {
           camera={{ position: [0, 1.55, 2.55], fov: 56, near: 0.1, far: 25 }}
           onCreated={() => setSceneReady(true)}
         >
-          <color attach="background" args={['#241b14']} />
-          <Suspense fallback={null}>
-            {tableViewActive && panoUrl ? (
-              <TablePanorama url={panoUrl} />
-            ) : (
-              <>
-                <EventLighting
-                  mode={eventMode}
-                  tables={tables}
-                  selectedTable={selectedTable}
-                />
-                <CafeRoom />
-                <CafeTrees />
-                <CafeTables
-                  onSelectTable={(id) => {
-                    setFreeLook(false)
-                    enterTableView(id)
-                  }}
-                  hideMarkers={tableViewActive}
-                />
-                <PlacedDishes table={selectedTable} cart={cart} />
-                <CameraRig
-                  stops={stops}
-                  progressRef={progressRef}
-                  tableViewActive={tableViewActive}
-                  freeLook={freeLook}
-                  selectedTable={selectedTable}
-                  reducedMotion={reducedMotion}
-                />
-              </>
-            )}
-          </Suspense>
+          <MouseProvider>
+            <color attach="background" args={['#241b14']} />
+            <Suspense fallback={null}>
+              {tableViewActive && panoUrl ? (
+                <TablePanorama url={panoUrl} />
+              ) : (
+                <>
+                  <EventLighting
+                    mode={eventMode}
+                    tables={tables}
+                    selectedTable={selectedTable}
+                  />
+                  <CafeRoom />
+                  <CafeTrees />
+                  <CafeTables
+                    onSelectTable={(id) => {
+                      setFreeLook(false)
+                      enterTableView(id)
+                    }}
+                    hideMarkers={tableViewActive}
+                  />
+                  <PlacedDishes table={selectedTable} cart={cart} />
+                  <CameraRig
+                    stops={stops}
+                    progressRef={progressRef}
+                    tableViewActive={tableViewActive}
+                    freeLook={freeLook}
+                    selectedTable={selectedTable}
+                    reducedMotion={reducedMotion}
+                  />
+                </>
+              )}
+            </Suspense>
+          </MouseProvider>
         </Canvas>
       </div>
 
@@ -374,7 +383,10 @@ export default function Explore() {
                       <button
                         type="button"
                         className="tms-add"
-                        onClick={() => addToCart(dish)}
+                        onClick={() => {
+                          addToCart(dish)
+                          play('place')
+                        }}
                       >
                         + Place
                       </button>

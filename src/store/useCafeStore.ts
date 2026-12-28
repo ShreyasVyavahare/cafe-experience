@@ -65,6 +65,7 @@ interface CafeState {
   activeDish3d: Dish | null
   cart: CartItem[]
   booking: BookingForm
+  soundEnabled: boolean
   setContent: (c: CafeContent) => void
   setScreen: (s: Screen) => void
   openMenu: () => void
@@ -81,6 +82,7 @@ interface CafeState {
   setQty: (dishId: string, qty: number) => void
   setBookingField: (k: keyof BookingForm, v: string | number | null | string[]) => void
   resetBooking: () => void
+  toggleSound: () => void
 }
 
 export const useCafeStore = create<CafeState>((set) => ({
@@ -102,6 +104,7 @@ export const useCafeStore = create<CafeState>((set) => ({
     name: '',
     phone: '',
   },
+  soundEnabled: false,
   setContent: (c) => set({ content: c }),
   setScreen: (s) => set({ screen: s }),
   openMenu: () => set({ menuOpen: true }),
@@ -168,4 +171,5 @@ export const useCafeStore = create<CafeState>((set) => ({
         phone: '',
       },
     })),
+  toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
 }))

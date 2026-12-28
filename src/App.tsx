@@ -21,6 +21,7 @@ export default function App() {
     openMenu,
     closeMenu,
     exitTableView,
+    selectTable,
   } = useCafeStore(
     useShallow((s) => ({
       content: s.content,
@@ -33,6 +34,7 @@ export default function App() {
       openMenu: s.openMenu,
       closeMenu: s.closeMenu,
       exitTableView: s.exitTableView,
+      selectTable: s.selectTable,
     }))
   )
 
@@ -41,12 +43,17 @@ export default function App() {
   }, [content, setContent])
 
   // ?menu=1 opens the menu directly (for table QR codes).
+  // ?table=<id> opens Explore and selects that table (for table tent cards).
   useEffect(() => {
     const params = new URLSearchParams(location.search)
-    if (params.get('menu') === '1') {
+    const tableId = params.get('table')
+    if (tableId && content?.tables.some((t) => t.id === tableId)) {
+      selectTable(tableId)
+      setScreen('explore')
+    } else if (params.get('menu') === '1') {
       openMenu()
     }
-  }, [openMenu])
+  }, [openMenu, selectTable, setScreen, content])
 
   // Push browser history entries for sub-states so the phone's back button works naturally.
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useCafeStore } from '../store/useCafeStore'
+import { useSound } from './scene/useSound'
 
 export default function MenuSheet() {
   const {
@@ -36,6 +37,7 @@ export default function MenuSheet() {
 
   const cartTotal = cart.reduce((a, b) => a + b.price * b.qty, 0)
   const cartQty = cart.reduce((a, b) => a + b.qty, 0)
+  const { play } = useSound()
 
   if (!menuOpen) return null
 
@@ -113,7 +115,10 @@ export default function MenuSheet() {
                 ) : (
                   <button
                     className="dish-add"
-                    onClick={() => addToCart(dish)}
+                    onClick={() => {
+                      addToCart(dish)
+                      play('pop')
+                    }}
                   >
                     Add
                   </button>
