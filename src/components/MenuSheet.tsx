@@ -50,9 +50,12 @@ export default function MenuSheet() {
         aria-label="Cafe menu"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="handle" aria-hidden="true" />
-        <header>
-          <h2>Menu</h2>
+        <div className="menu-handle" aria-hidden="true" />
+        <header className="menu-header">
+          <div className="menu-brand">
+            <span className="menu-brand-accent" aria-hidden="true">☕</span>
+            <h2>Menu</h2>
+          </div>
           <button
             className="close-btn"
             onClick={closeMenu}
@@ -61,7 +64,7 @@ export default function MenuSheet() {
             ✕
           </button>
         </header>
-        <div className="tabs">
+        <div className="menu-tabs">
           {categories.map((cat) => (
             <button
               key={cat}
@@ -72,69 +75,98 @@ export default function MenuSheet() {
             </button>
           ))}
         </div>
-        <div className="dish-list">
+        <div className="dish-grid">
           {items.map((dish) => {
             const inCart = cart.find((c) => c.dishId === dish.id)
+            const hasPhoto = Boolean(dish.photo)
+            const priceShown = dish.price > 0 ? `₹${dish.price}` : 'Market price'
             return (
-              <div key={dish.id} className="dish-row">
-                <div className="dish-photo">
-                  {dish.photo ? (
-                    <img src={dish.photo} alt={dish.name} loading="lazy" />
+              <div key={dish.id} className="dish-card">
+                <div className="dish-photo-wrap">
+                  {hasPhoto ? (
+                    <img
+                      src={dish.photo as string}
+                      alt={dish.name}
+                      loading="lazy"
+                      className="dish-photo"
+                    />
                   ) : (
-                    `[photo missing]`
+                    <div className="dish-photo-placeholder">
+                      <span className="photo-icon">🍽️</span>
+                      <span className="photo-label">Photo coming soon</span>
+                    </div>
                   )}
+                  <span className="dish-view3d" onClick={(e) => {
+                    e.stopPropagation()
+                    setActiveDish3d(dish)
+                  }}>
+                    360° view
+                  </span>
                 </div>
                 <div className="dish-info">
-                  <div className="dish-name">{dish.name}</div>
-                  <div className="dish-price">
-                    {dish.price > 0 ? `₹${dish.price}` : '[price missing]'}
+                  <div className="dish-name-row">
+                    <span className="dish-name">{dish.name}</span>
+                    <span className="dish-price">{priceShown}</span>
                   </div>
-                  <button
-                    className="dish-3d-btn"
-                    onClick={() => setActiveDish3d(dish)}
-                  >
-                    360° 3D view
-                  </button>
+                  <p className="dish-desc">
+                    Freshly prepared {dish.category.toLowerCase()}
+                  </p>
+                  {inCart ? (
+                    <div className="dish-qty">
+                      <button
+                        type="button"
+                        aria-label={`Remove one ${dish.name}`}
+                        onClick={() => {
+                          setQty(dish.id, inCart.qty - 1)
+                          play('click')
+                        }}
+                      >
+                        −
+                      </button>
+                      <span>{inCart.qty}</span>
+                      <button
+                        type="button"
+                        aria-label={`Add one ${dish.name}`}
+                        onClick={() => {
+                          setQty(dish.id, inCart.qty + 1)
+                          play('click')
+                        }}
+                      >
+                        +
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="dish-add"
+                      onClick={() => {
+                        addToCart(dish)
+                        play('pop')
+                      }}
+                    >
+                      Add
+                    </button>
+                  )}
                 </div>
-                {inCart ? (
-                  <div className="dish-qty">
-                    <button
-                      aria-label={`Remove one ${dish.name}`}
-                      onClick={() => setQty(dish.id, inCart.qty - 1)}
-                    >
-                      −
-                    </button>
-                    <span>{inCart.qty}</span>
-                    <button
-                      aria-label={`Add one ${dish.name}`}
-                      onClick={() => setQty(dish.id, inCart.qty + 1)}
-                    >
-                      +
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    className="dish-add"
-                    onClick={() => {
-                      addToCart(dish)
-                      play('pop')
-                    }}
-                  >
-                    Add
-                  </button>
-                )}
               </div>
             )
           })}
           {items.length === 0 && (
-            <p className="empty-cat">No dishes in this category yet.</p>
+            <div className="empty-state">
+              <span className="empty-icon">📭</span>
+              <p className="empty-title">No dishes yet</p>
+              <p className="empty-sub">This category is being updated.</p>
+            </div>
           )}
         </div>
         {cartQty > 0 && (
-          <div className="cart-summary">
-            <div>
-              Cart: {cartQty} item{cartQty > 1 ? 's' : ''} ·{' '}
-              {cartTotal > 0 ? `₹${cartTotal}` : '[prices pending]'}
+          <div className="cart-footer">
+            <div className="cart-summary">
+              <span className="cart-label">Cart</span>
+              <span className="cart-value">
+                {cartQty} item{cartQty > 1 ? 's' : ''} ·
+                {cartTotal > 0 ? `₹${cartTotal}` : 'prices pending'}
+              </span>
             </div>
             <button
               className="book-cart"
@@ -143,7 +175,7 @@ export default function MenuSheet() {
                 setScreen('booking')
               }}
             >
-              Pre-order &amp; book
+              Pre-order & book
             </button>
           </div>
         )}
