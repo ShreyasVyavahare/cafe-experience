@@ -36,7 +36,7 @@ export default function PhysicsDish({
   floatAmp = 0,
   floatSpeed = 1.4,
   spin = false,
-  static: isStatic = false,
+  static: isStatic = true,
 }: PhysicsDishProps) {
   const meshRef = useRef<THREE.Object3D>(null)
   const { mouse } = useMouse()
